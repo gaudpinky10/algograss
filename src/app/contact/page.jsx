@@ -3,11 +3,27 @@ import { useState } from 'react'
 export default function ContactPage() {
   const [form,setForm]=useState({name:'',email:'',subject:'',message:''})
   const [status,setStatus]=useState('idle')
+  const [error,setError]=useState('')
+  const [trap,setTrap]=useState('') // hidden field that only bots fill in
   const set=k=>e=>setForm(f=>({...f,[k]:e.target.value}))
-  async function submit(e){e.preventDefault();setStatus('loading');await new Promise(r=>setTimeout(r,900));setStatus('sent')}
+  // Really sends the message; only shows "sent" once the server confirms it
+  async function submit(e){
+    e.preventDefault(); setStatus('loading'); setError('')
+    try{
+      const res=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,website:trap})})
+      const data=await res.json().catch(()=>({}))
+      if(!res.ok) throw new Error(data.error||'Your message could not be sent. Please email contact@algograss.com instead.')
+      setStatus('sent')
+    }catch(err){ setError(err.message); setStatus('idle') }
+  }
   return (
     <section className="section">
-      <div className="wrap" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:72}}>
+      <style>{`.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px}
+        .contact-grid > *{min-width:0}
+        .contact-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+        @media (max-width: 860px){.contact-grid{grid-template-columns:1fr;gap:40px}}
+        @media (max-width: 520px){.contact-row{grid-template-columns:1fr}}`}</style>
+      <div className="wrap contact-grid">
         <div>
           <span className="eyebrow">Contact Us</span>
           <h1 className="heading" style={{fontSize:'clamp(28px,3vw,44px)',marginBottom:14}}>Get in touch</h1>
@@ -40,7 +56,7 @@ export default function ContactPage() {
           ):(
             <form onSubmit={submit}>
               <h2 style={{fontFamily:'Syne,sans-serif',fontSize:20,fontWeight:700,color:'var(--ink)',marginBottom:22}}>Send a message</h2>
-              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:14}}>
+              <div className="contact-row">
                 <div><label className="field-label">Your name *</label><input className="field-input" placeholder="Jane Smith" value={form.name} onChange={set('name')} required/></div>
                 <div><label className="field-label">Email address *</label><input className="field-input" type="email" placeholder="jane@company.com" value={form.email} onChange={set('email')} required/></div>
               </div>
@@ -55,6 +71,8 @@ export default function ContactPage() {
                 <label className="field-label">Message *</label>
                 <textarea className="field-input" rows={5} placeholder="How can we help?" value={form.message} onChange={set('message')} required style={{resize:'vertical'}}/>
               </div>
+              <input type="text" name="website" value={trap} onChange={e=>setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{position:'absolute',left:'-9999px',width:1,height:1,opacity:0}}/>
+              {error&&<p role="alert" style={{fontSize:13,color:'var(--red-text)',margin:'0 0 12px',lineHeight:1.5}}>{error}</p>}
               <button type="submit" className="btn btn-primary btn-full" disabled={status==='loading'}>{status==='loading'?'Sending...':'Send message →'}</button>
             </form>
           )}

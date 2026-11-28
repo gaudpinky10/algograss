@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import Markdown from '@/components/Markdown'
 import { SCAN_HANDOFF_KEY } from '@/lib/scanHandoff'
+import { normaliseChecks, checkStatus, CHECK_ICON, CHECK_WORD, NOT_CHECKED_NOTE } from '@/lib/checkStatus'
 
 const HISTORY_KEY = 'algograss_scan_history'
 const MAX_HISTORY = 10
@@ -165,26 +166,27 @@ async function downloadPDF(result) {
   doc.setLineWidth(0.2)
   y += 5
 
+  const ck = normaliseChecks(result.checks) || {}
   const checks = [
     ['HTTPS Encryption', result.checks?.https],
     ['Privacy Policy', result.checks?.privacyPolicy],
     ['Cookie Consent', result.checks?.cookieBanner],
     ['Cookie Reject Option', result.checks?.cookieReject],
     ['Terms of Service', result.checks?.termsOfService],
-    ['Lawful Basis Stated', result.checks?.lawfulBasis],
-    ['Data Subject Rights', result.checks?.dataRights],
+    ['Lawful Basis Stated', ck.lawfulBasis],
+    ['Data Subject Rights', ck.dataRights],
     ['Trackers Disclosed', result.checks?.trackersDisclosed],
-    ['Retention Period', result.checks?.retentionPolicy],
-    ['DSAR Contact', result.checks?.dsarContact],
-    ['DPO Mentioned', result.checks?.dpo],
-    ['Subprocessors Listed', result.checks?.subprocessorsList],
+    ['Retention Period', ck.retentionPolicy],
+    ['DSAR Contact', ck.dsarContact],
+    ['DPO Mentioned', ck.dpo],
+    ['Subprocessors Listed', ck.subprocessorsList],
   ]
 
   doc.autoTable({
     startY: y,
     margin: { left: M, right: M },
     head: [['Compliance Check', 'Status', 'Result']],
-    body: checks.map(([label, passed]) => [label, passed ? 'PASS' : 'FAIL', passed ? 'Pass' : 'Fail']),
+    body: checks.map(([label, value]) => { const st = checkStatus(value); return [label, st === 'na' ? 'N/A' : st.toUpperCase(), CHECK_WORD[st]] }),
     headStyles: { fillColor: [241, 245, 249], textColor: [100, 116, 139], fontSize: 7.5, fontStyle: 'bold', halign: 'left' },
     bodyStyles: { fontSize: 8.5, textColor: [51, 65, 85] },
     columnStyles: {
@@ -194,17 +196,21 @@ async function downloadPDF(result) {
     },
     alternateRowStyles: { fillColor: [248, 250, 252] },
     didParseCell: (d) => {
-      if (d.column.index === 1 && d.section === 'body') {
-        d.cell.styles.textColor = d.cell.raw === 'PASS' ? [22, 163, 74] : [220, 38, 38]
-      }
-      if (d.column.index === 2 && d.section === 'body') {
-        d.cell.styles.textColor = d.cell.raw === 'Pass' ? [22, 163, 74] : [220, 38, 38]
+      // Green for pass, red for fail, grey for not checked
+      if ((d.column.index === 1 || d.column.index === 2) && d.section === 'body') {
+        const v = String(d.cell.raw)
+        d.cell.styles.textColor = /^pass$/i.test(v) ? [22, 163, 74] : /^fail$/i.test(v) ? [220, 38, 38] : [100, 116, 139]
       }
     },
     tableLineColor: [226, 232, 240],
     tableLineWidth: 0.2,
   })
   y = doc.lastAutoTable.finalY + 10
+  if (result.checks?.privacyPolicy === false) {
+    doc.setFontSize(7.5); doc.setTextColor(100, 116, 139)
+    doc.text('N/A = ' + NOT_CHECKED_NOTE, M, y - 4)
+    y += 2
+  }
 
   // ── ISSUES TABLE ────────────────────────────────────────────────
   if (result.issues.length > 0) {
@@ -546,25 +552,25 @@ function Dashboard() {
 
       {/* Header */}
       <div style={{ background: 'var(--bg2)', padding: '18px 0', borderBottom: '1px solid var(--border)' }}>
-        <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-          <div>
+        <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 0 }}>
             <h1 style={{ fontFamily: 'Syne,sans-serif', fontSize: 18, fontWeight: 700, color: '#fff', marginBottom: 2 }}>
               {user ? `👋 Welcome back, ${user.name.split(' ')[0]}` : 'Compliance Dashboard'}
             </h1>
-            <p style={{ fontSize: 11, color: 'rgba(255,255,255,.45)' }}>
+            <p style={{ fontSize: 11, color: 'rgba(255,255,255,.45)', overflowWrap: 'anywhere' }}>
               {result ? `${result.url} · Score: ${result.score}/100 · ${new Date(result.scannedAt).toLocaleString('en-GB')}` : 'Enter a URL to run a compliance scan'}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
             {result && (
               <button onClick={() => downloadPDF(result)}
                 style={{ fontSize: 12, padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(139,92,246,.4)', background: 'rgba(139,92,246,.1)', color: '#9B7BFA', cursor: 'pointer', fontWeight: 600 }}>
                 ⬇ PDF Report
               </button>
             )}
-            <form onSubmit={e => { e.preventDefault(); runScan() }} style={{ display: 'flex', gap: 8 }}>
+            <form onSubmit={e => { e.preventDefault(); runScan() }} style={{ display: 'flex', gap: 8, flex: '1 1 260px', minWidth: 0 }}>
               <input value={scanUrl} onChange={e => setScanUrl(e.target.value)} placeholder="yourwebsite.co.uk"
-                style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.2)', borderRadius: 8, padding: '8px 14px', fontSize: 13, color: '#fff', outline: 'none', width: 200 }} />
+                style={{ background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.2)', borderRadius: 8, padding: '8px 14px', fontSize: 13, color: '#fff', outline: 'none', width: 200, flex: '1 1 140px', minWidth: 0 }} />
               <button type="submit" className="btn btn-primary btn-sm" disabled={scanning} style={{ minWidth: 90 }}>
                 {scanning ? 'Scanning...' : '🔍 Scan'}
               </button>
@@ -578,12 +584,13 @@ function Dashboard() {
 
       {/* Tabs */}
       <div style={{ background: 'var(--bg2)', borderBottom: '1px solid var(--border)' }}>
-        <div className="wrap" style={{ display: 'flex' }}>
+        {/* Tabs scroll sideways on narrow screens instead of widening the page */}
+        <div className="wrap" style={{ display: 'flex', overflowX: 'auto', scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' }}>
           {tabs.map(([id, label]) => (
-            <button key={id} onClick={() => setTab(id)} className={`tab ${tab === id ? 'on' : ''}`}>{label}</button>
+            <button key={id} onClick={() => setTab(id)} className={`tab ${tab === id ? 'on' : ''}`} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>{label}</button>
           ))}
           <div style={{ flex: 1 }} />
-          <button onClick={() => router.push('/')} style={{ fontSize: 12, color: 'var(--ink2)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 16px' }}>← Back to site</button>
+          <button onClick={() => router.push('/')} style={{ fontSize: 12, color: 'var(--ink2)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 16px', whiteSpace: 'nowrap', flexShrink: 0 }}>← Back to site</button>
         </div>
       </div>
 
@@ -826,21 +833,22 @@ function Dashboard() {
                     </div>
                     <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 14, padding: 22 }}>
                       <h3 style={{ fontFamily: 'Syne,sans-serif', fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Full check summary</h3>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 2 }}>
-                        {Object.entries({
-                          'HTTPS encryption': result.checks.https, 'Privacy policy': result.checks.privacyPolicy,
-                          'Cookie consent': result.checks.cookieBanner, 'Cookie reject option': result.checks.cookieReject,
-                          'Terms of service': result.checks.termsOfService, 'Lawful basis stated': result.checks.lawfulBasis,
-                          'Data subject rights': result.checks.dataRights, 'Trackers disclosed': result.checks.trackersDisclosed,
-                          'Retention period': result.checks.retentionPolicy, 'DSAR contact': result.checks.dsarContact,
-                          'DPO mentioned': result.checks.dpo, 'Subprocessors listed': result.checks.subprocessorsList,
-                        }).map(([label, passed]) => (
-                          <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px', background: passed ? '#F0FDF4' : '#FEF2F2', borderRadius: 8, margin: 2 }}>
-                            <span style={{ fontSize: 13, color: 'var(--ink)' }}>{label}</span>
-                            <span style={{ fontSize: 15 }}>{passed ? '✅' : '❌'}</span>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 2 }}>
+                        {(() => { const ck = normaliseChecks(result.checks); return Object.entries({
+                          'HTTPS encryption': ck.https, 'Privacy policy': ck.privacyPolicy,
+                          'Cookie consent': ck.cookieBanner, 'Cookie reject option': ck.cookieReject,
+                          'Terms of service': ck.termsOfService, 'Lawful basis stated': ck.lawfulBasis,
+                          'Data subject rights': ck.dataRights, 'Trackers disclosed': ck.trackersDisclosed,
+                          'Retention period': ck.retentionPolicy, 'DSAR contact': ck.dsarContact,
+                          'DPO mentioned': ck.dpo, 'Subprocessors listed': ck.subprocessorsList,
+                        }).map(([label, value]) => { const st = checkStatus(value); return (
+                          <div key={label} title={st === 'na' ? NOT_CHECKED_NOTE : undefined} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px', background: st === 'pass' ? '#F0FDF4' : st === 'fail' ? '#FEF2F2' : 'var(--cream)', borderRadius: 8, margin: 2 }}>
+                            <span style={{ fontSize: 13, color: st === 'na' ? 'var(--ink2)' : 'var(--ink)' }}>{label}</span>
+                            <span style={{ fontSize: 15 }} aria-label={st === 'na' ? 'Not checked' : st === 'pass' ? 'Passed' : 'Failed'}>{CHECK_ICON[st]}</span>
                           </div>
-                        ))}
+                        )}) })()}
                       </div>
+                      {result.checks.privacyPolicy === false && <p style={{ fontSize: 12, color: 'var(--ink2)', margin: '12px 2px 0' }}>➖ {NOT_CHECKED_NOTE}</p>}
                     </div>
                   </>
                 )}
