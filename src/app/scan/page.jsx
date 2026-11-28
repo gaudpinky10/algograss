@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { SCAN_HANDOFF_KEY } from '@/lib/scanHandoff'
+import { normaliseChecks, checkStatus, CHECK_ICON, NOT_CHECKED_NOTE } from '@/lib/checkStatus'
 
 // The signed-in user from the session cookie (same cookie the nav reads), or null if
 // there is none or it has expired
@@ -108,24 +109,26 @@ function ScanPageInner() {
       </tr>`
     }).join('')
 
+    const ck = normaliseChecks(result.checks)
     const checksObj = {
       'HTTPS encryption':        result.checks.https,
       'Privacy policy':          result.checks.privacyPolicy,
       'Cookie consent':          result.checks.cookieBanner,
       'Cookie reject option':    result.checks.cookieReject,
       'Terms of service':        result.checks.termsOfService,
-      'Lawful basis stated':     result.checks.lawfulBasis,
-      'Data subject rights':     result.checks.dataRights,
-      'Trackers disclosed':      result.checks.trackersDisclosed,
-      'Retention period stated': result.checks.retentionPolicy,
-      'DSAR contact provided':   result.checks.dsarContact,
+      'Lawful basis stated':     ck.lawfulBasis,
+      'Data subject rights':     ck.dataRights,
+      'Trackers disclosed':      ck.trackersDisclosed,
+      'Retention period stated': ck.retentionPolicy,
+      'DSAR contact provided':   ck.dsarContact,
     }
-    const checksHTML = Object.entries(checksObj).map(([label, passed]) =>
+    const anyNotChecked = Object.values(checksObj).some(v => checkStatus(v) === 'na')
+    const checksHTML = Object.entries(checksObj).map(([label, value]) =>
       `<tr>
         <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;color:#374151;font-size:13px">${label}</td>
-        <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;text-align:right;font-size:14px">${passed ? '✅' : '❌'}</td>
+        <td style="padding:9px 14px;border-bottom:1px solid #f3f4f6;text-align:right;font-size:14px">${CHECK_ICON[checkStatus(value)]}</td>
       </tr>`
-    ).join('')
+    ).join('') + (anyNotChecked ? `<tr><td colspan="2" style="padding:9px 14px;color:#6B7280;font-size:11px">➖ ${NOT_CHECKED_NOTE}</td></tr>` : '')
 
     const circumference = 2 * Math.PI * 45
     const dashOffset = circumference - (sc / 100) * circumference
@@ -344,7 +347,10 @@ function ScanPageInner() {
             </div>
 
             {/* Issues + Checks grid */}
-            <div style={{display:'grid',gridTemplateColumns:'3fr 2fr',gap:20,marginBottom:20}}>
+            <style>{`.scan-results-grid{display:grid;grid-template-columns:3fr 2fr;gap:20px;margin-bottom:20px}
+              .scan-results-grid > *{min-width:0}
+              @media (max-width: 760px){.scan-results-grid{grid-template-columns:1fr}}`}</style>
+            <div className="scan-results-grid">
               {/* Issues */}
               <div>
                 <h2 style={{fontFamily:'Syne,sans-serif',fontSize:16,fontWeight:700,color:'var(--ink)',marginBottom:14}}>
@@ -378,12 +384,15 @@ function ScanPageInner() {
               <div>
                 <h2 style={{fontFamily:'Syne,sans-serif',fontSize:16,fontWeight:700,color:'var(--ink)',marginBottom:14}}>What we checked</h2>
                 <div style={{background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:14,overflow:'hidden',marginBottom:14}}>
-                  {Object.entries({'HTTPS encryption':result.checks.https,'Privacy policy':result.checks.privacyPolicy,'Cookie consent':result.checks.cookieBanner,'Cookie reject option':result.checks.cookieReject,'Terms of service':result.checks.termsOfService,'Lawful basis stated':result.checks.lawfulBasis,'Data subject rights':result.checks.dataRights,'Trackers disclosed':result.checks.trackersDisclosed,'Retention period':result.checks.retentionPolicy,'DSAR contact':result.checks.dsarContact}).map(([label,passed])=>(
+                  {(() => { const ck = normaliseChecks(result.checks); return Object.entries({'HTTPS encryption':ck.https,'Privacy policy':ck.privacyPolicy,'Cookie consent':ck.cookieBanner,'Cookie reject option':ck.cookieReject,'Terms of service':ck.termsOfService,'Lawful basis stated':ck.lawfulBasis,'Data subject rights':ck.dataRights,'Trackers disclosed':ck.trackersDisclosed,'Retention period':ck.retentionPolicy,'DSAR contact':ck.dsarContact}).map(([label,value])=>{ const st = checkStatus(value); return (
                     <div key={label} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 14px',borderBottom:'1px solid var(--border)'}}>
-                      <span style={{fontSize:12,color:'var(--ink)'}}>{label}</span>
-                      <span style={{fontSize:14}}>{passed?'✅':'❌'}</span>
+                      <span style={{fontSize:12,color:st==='na'?'var(--ink2)':'var(--ink)'}}>{label}</span>
+                      <span style={{fontSize:14}} title={st==='na'?NOT_CHECKED_NOTE:undefined} aria-label={st==='na'?'Not checked':st==='pass'?'Passed':'Failed'}>{CHECK_ICON[st]}</span>
                     </div>
-                  ))}
+                  )}) })()}
+                  {result.checks.privacyPolicy === false && (
+                    <div style={{padding:'10px 14px',fontSize:11,color:'var(--ink2)',lineHeight:1.5}}>➖ {NOT_CHECKED_NOTE}</div>
+                  )}
                 </div>
 
                 {/* Email report box */}

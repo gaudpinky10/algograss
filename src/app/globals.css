@@ -5,6 +5,8 @@
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
+/* Decorative glows and slide-in animations must never make phones scroll sideways */
+@supports (overflow-x: clip) { html{overflow-x:clip} }
 
 :root{
   /* Core palette — Vanta-inspired dark theme */

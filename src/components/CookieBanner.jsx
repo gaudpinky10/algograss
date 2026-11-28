@@ -32,7 +32,7 @@ export default function CookieBanner() {
 
   const btn = (label, onClick, primary) => (
     <button onClick={onClick} style={{
-      padding: '10px 20px', borderRadius: 8, border: primary ? 'none' : '1px solid rgba(255,255,255,0.15)',
+      padding: '10px 16px', borderRadius: 8, border: primary ? 'none' : '1px solid rgba(255,255,255,0.15)', flex: '1 1 auto',
       background: primary ? '#00D4AA' : 'transparent',
       color: primary ? '#060B14' : '#94A3B8',
       fontSize: 13, fontWeight: primary ? 700 : 500, cursor: 'pointer', whiteSpace: 'nowrap',
@@ -43,20 +43,20 @@ export default function CookieBanner() {
     <div style={{
       position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 99999,
       background: 'rgba(6,11,20,0.97)', backdropFilter: 'blur(12px)',
-      borderTop: '1px solid rgba(0,212,170,0.2)', padding: '20px 24px',
+      borderTop: '1px solid rgba(0,212,170,0.2)', padding: '20px clamp(14px, 4vw, 24px)', boxSizing: 'border-box',
     }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
 
         {!managing ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: 280 }}>
+            <div style={{ flex: '1 1 280px', minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: 13, color: '#94A3B8', lineHeight: 1.6 }}>
                 <span style={{ color: '#E8F0FE', fontWeight: 600 }}>🍪 We use cookies</span> — essential cookies keep the site working. We'd also like to use analytics cookies to understand how you use AlgoGrass.
                 {' '}<a href="/cookie-policy" style={{ color: '#00D4AA', textDecoration: 'none' }}>Cookie Policy</a>
                 {' '}·{' '}<a href="/privacy-policy" style={{ color: '#00D4AA', textDecoration: 'none' }}>Privacy Policy</a>
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 10, flexShrink: 0, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 10, flex: '1 1 auto', flexWrap: 'wrap', minWidth: 0 }}>
               {btn('Reject All',          () => save('essential'), false)}
               {btn('Manage Preferences', () => setManaging(true),  false)}
               {btn('Accept All',         () => save('all'),        true)}
