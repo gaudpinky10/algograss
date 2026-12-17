@@ -1,10 +1,10 @@
 export const metadata = {
   title: 'About',
-  description: 'AlgoGrass is built by a solo founder with an MSc from Queen Mary, University of London — making GDPR compliance accessible to every UK and EU SME.',
+  description: 'AlgoGrass was founded in 2025 by Pinki Gaud, an MSc graduate of Queen Mary University of London, to make GDPR compliance accessible to every UK small business.',
   alternates: { canonical: '/about' },
   openGraph: {
     title: 'About | AlgoGrass',
-    description: 'AlgoGrass is built by a solo founder with an MSc from Queen Mary, University of London — making GDPR compliance accessible to every UK and EU SME.',
+    description: 'AlgoGrass was founded in 2025 by Pinki Gaud, an MSc graduate of Queen Mary University of London, to make GDPR compliance accessible to every UK small business.',
     url: 'https://www.algograss.com/about',
   },
 }
