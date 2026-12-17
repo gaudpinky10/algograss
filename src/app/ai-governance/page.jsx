@@ -103,10 +103,10 @@ export default function AIGovernancePage() {
 
       {/* TABS */}
       <div style={{ background:'rgba(255,255,255,0.04)', borderBottom:'1px solid var(--border)' }}>
-        <div className="wrap" style={{ display:'flex' }}>
+        <div className="wrap" style={{ display:'flex', overflowX:'auto', scrollbarWidth:'thin', WebkitOverflowScrolling:'touch' }}>
           {[['classifier','🔍 Risk Classifier'],['readiness','✅ Readiness Checklist'],['timeline','📅 EU AI Act Timeline'],['register','📋 AI Register']].map(([id, label]) => (
             <button key={id} onClick={() => setTab(id)}
-              style={{ padding:'14px 20px', border:'none', background:'transparent', fontSize:13, fontWeight:600, cursor:'pointer', color: tab===id ? '#9B7BFA' : 'rgba(255,255,255,.45)', borderBottom: tab===id ? '2px solid #9B7BFA' : '2px solid transparent', transition:'all .15s' }}>
+              style={{ whiteSpace:'nowrap', flexShrink:0, padding:'14px 20px', border:'none', background:'transparent', fontSize:13, fontWeight:600, cursor:'pointer', color: tab===id ? '#9B7BFA' : 'rgba(255,255,255,.45)', borderBottom: tab===id ? '2px solid #9B7BFA' : '2px solid transparent', transition:'all .15s' }}>
               {label}
             </button>
           ))}

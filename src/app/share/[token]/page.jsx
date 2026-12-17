@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { normaliseChecks, checkStatus, CHECK_ICON, NOT_CHECKED_NOTE } from '@/lib/checkStatus'
 import { useParams } from 'next/navigation'
 
 const scoreColor = s => s >= 70 ? '#9B7BFA' : s >= 40 ? '#F59E0B' : '#EF4444'
@@ -29,7 +30,7 @@ export default function SharePage() {
     <div style={page}>
       <div style={{ ...wrap, textAlign: 'center', paddingTop: 80 }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
-        <h2 style={{ color: '#0F172A', fontSize: 22, fontWeight: 700, margin: '0 0 8px' }}>Report not found</h2>
+        <h2 style={{ color: '#F1F5F9', fontSize: 22, fontWeight: 700, margin: '0 0 8px' }}>Report not found</h2>
         <p style={{ color: '#94A3B8' }}>This report link has expired or doesn't exist.</p>
         <a href="/scan" style={{ display: 'inline-block', marginTop: 20, background: 'linear-gradient(135deg,#9B7BFA,#7C3AED)', color: '#06060F', fontWeight: 700, padding: '12px 28px', borderRadius: 10, textDecoration: 'none' }}>Run a free scan →</a>
       </div>
@@ -83,12 +84,12 @@ export default function SharePage() {
         {/* Issues */}
         {(scanResult?.issues || []).length > 0 && (
           <div style={card}>
-            <h3 style={{ color: '#0F172A', fontSize: 15, fontWeight: 700, margin: '0 0 16px' }}>Compliance Issues</h3>
+            <h3 style={{ color: '#F1F5F9', fontSize: 15, fontWeight: 700, margin: '0 0 16px' }}>Compliance Issues</h3>
             {[...high, ...med, ...low].map((issue, i) => (
               <div key={i} style={{ display: 'flex', gap: 14, padding: '14px 0', borderBottom: i < (scanResult?.issues || []).length - 1 ? '1px solid rgba(30,45,69,0.5)' : 'none' }}>
                 <span style={{ background: sevBg(issue.sev), color: sevColor(issue.sev), fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 20, alignSelf: 'flex-start', whiteSpace: 'nowrap' }}>{issue.sev}</span>
                 <div>
-                  <div style={{ color: '#0F172A', fontWeight: 600, fontSize: 13, marginBottom: 4 }}>{issue.title}</div>
+                  <div style={{ color: '#F1F5F9', fontWeight: 600, fontSize: 13, marginBottom: 4 }}>{issue.title}</div>
                   <div style={{ color: '#94A3B8', fontSize: 12, lineHeight: 1.5, marginBottom: 4 }}>{issue.desc}</div>
                   <span style={{ background: 'rgba(139,92,246,0.08)', color: '#9B7BFA', fontSize: 10, padding: '2px 8px', borderRadius: 4 }}>{issue.reg}</span>
                 </div>
@@ -100,21 +101,22 @@ export default function SharePage() {
         {/* Checks */}
         {scanResult?.checks && (
           <div style={card}>
-            <h3 style={{ color: '#0F172A', fontSize: 15, fontWeight: 700, margin: '0 0 16px' }}>What We Checked</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              {Object.entries({ 'HTTPS encryption': scanResult.checks.https, 'Privacy policy': scanResult.checks.privacyPolicy, 'Cookie consent': scanResult.checks.cookieBanner, 'Reject All option': scanResult.checks.cookieReject, 'Terms of service': scanResult.checks.termsOfService, 'Lawful basis': scanResult.checks.lawfulBasis, 'Data subject rights': scanResult.checks.dataRights, 'Trackers disclosed': scanResult.checks.trackersDisclosed, 'Retention period': scanResult.checks.retentionPolicy, 'DSAR contact': scanResult.checks.dsarContact }).map(([label, passed]) => (
-                <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', background: passed ? 'rgba(139,92,246,0.05)' : 'rgba(239,68,68,0.05)', borderRadius: 8, border: `1px solid ${passed ? 'rgba(139,92,246,0.15)' : 'rgba(239,68,68,0.1)'}` }}>
-                  <span style={{ fontSize: 15 }}>{passed ? '✅' : '❌'}</span>
-                  <span style={{ fontSize: 12, color: '#CBD5E1' }}>{label}</span>
+            <h3 style={{ color: '#F1F5F9', fontSize: 15, fontWeight: 700, margin: '0 0 16px' }}>What We Checked</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+              {(() => { const ck = normaliseChecks(scanResult.checks); return Object.entries({ 'HTTPS encryption': ck.https, 'Privacy policy': ck.privacyPolicy, 'Cookie consent': ck.cookieBanner, 'Reject All option': ck.cookieReject, 'Terms of service': ck.termsOfService, 'Lawful basis': ck.lawfulBasis, 'Data subject rights': ck.dataRights, 'Trackers disclosed': ck.trackersDisclosed, 'Retention period': ck.retentionPolicy, 'DSAR contact': ck.dsarContact }).map(([label, value]) => { const st = checkStatus(value); return (
+                <div key={label} title={st === 'na' ? NOT_CHECKED_NOTE : undefined} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', background: st === 'pass' ? 'rgba(139,92,246,0.05)' : st === 'fail' ? 'rgba(239,68,68,0.05)' : 'rgba(148,163,184,0.06)', borderRadius: 8, border: `1px solid ${st === 'pass' ? 'rgba(139,92,246,0.15)' : st === 'fail' ? 'rgba(239,68,68,0.1)' : 'rgba(148,163,184,0.15)'}` }}>
+                  <span style={{ fontSize: 15 }} aria-label={st === 'na' ? 'Not checked' : st === 'pass' ? 'Passed' : 'Failed'}>{CHECK_ICON[st]}</span>
+                  <span style={{ fontSize: 12, color: st === 'na' ? '#94A3B8' : '#CBD5E1' }}>{label}</span>
                 </div>
-              ))}
+              )}) })()}
             </div>
+            {scanResult.checks.privacyPolicy === false && <p style={{ fontSize: 12, color: '#94A3B8', margin: '12px 0 0' }}>➖ {NOT_CHECKED_NOTE}</p>}
           </div>
         )}
 
         {/* CTA */}
         <div style={{ ...card, textAlign: 'center', background: 'linear-gradient(135deg,rgba(139,92,246,0.06),rgba(124,158,255,0.06))' }}>
-          <h3 style={{ color: '#0F172A', fontSize: 18, fontWeight: 700, margin: '0 0 8px' }}>Fix your compliance issues</h3>
+          <h3 style={{ color: '#F1F5F9', fontSize: 18, fontWeight: 700, margin: '0 0 8px' }}>Fix your compliance issues</h3>
           <p style={{ color: '#94A3B8', fontSize: 13, margin: '0 0 20px' }}>AlgoGrass helps you generate privacy policies, respond to DSARs, and stay GDPR compliant — automatically.</p>
           <a href="https://www.algograss.com/signup" style={{ display: 'inline-block', background: 'linear-gradient(135deg,#9B7BFA,#7C3AED)', color: '#06060F', fontWeight: 700, fontSize: 14, padding: '12px 28px', borderRadius: 10, textDecoration: 'none' }}>Get your free account →</a>
           <p style={{ color: '#475569', fontSize: 11, margin: '14px 0 0' }}>Powered by AlgoGrass · algograss.com</p>

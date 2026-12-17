@@ -973,12 +973,15 @@ export async function POST(request) {
         cookieReject: hasCookieReject || !cookieConsentNeeded,
         cookieConsentNeeded,
         cookieBannerFound: hasCookieBanner, cookieRejectFound: hasCookieReject,
-        termsOfService: hasTerms, lawfulBasis: hasLawfulBasis,
-        dataRights: hasDataRights, retentionPolicy: hasRetentionPolicy,
-        dsarContact: hasDsarContact, dpo: hasDpo,
-        securityHeaders: hasSecurityHeaders, subprocessorsList: hasSubprocessors,
-        // No trackers found means there is nothing to disclose, so this passes
-        trackersDisclosed: trackers.length === 0 ? true : (hasReadPrivacyPage ? undisclosedTrackers.length === 0 : hasSubprocessors),
+        // These read the privacy policy. With no policy they can't be confirmed,
+        // so they are null ("not checked"), never passed from homepage wording.
+        termsOfService: hasTerms, lawfulBasis: hasPrivacyLink ? hasLawfulBasis : null,
+        dataRights: hasPrivacyLink ? hasDataRights : null, retentionPolicy: hasPrivacyLink ? hasRetentionPolicy : null,
+        dsarContact: hasPrivacyLink ? hasDsarContact : null, dpo: hasPrivacyLink ? hasDpo : null,
+        securityHeaders: hasSecurityHeaders, subprocessorsList: hasPrivacyLink ? hasSubprocessors : null,
+        // No trackers found means there is nothing to disclose, so this passes;
+        // trackers with no privacy policy means they are not disclosed anywhere
+        trackersDisclosed: trackers.length === 0 ? true : (!hasPrivacyLink ? false : (hasReadPrivacyPage ? undisclosedTrackers.length === 0 : hasSubprocessors)),
         policyPageRead: hasReadPrivacyPage,
         accessibilityStatement: hasAccessibility,
       },
