@@ -97,7 +97,7 @@ export default function AboutPage() {
             <div style={{ textAlign: 'center', marginBottom: 56 }}>
               <span className="eyebrow">The team</span>
               <h2 style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(26px,3vw,42px)', fontWeight: 800, color: 'var(--ink)', letterSpacing: '-1px', marginBottom: 12 }}>The people behind AlgoGrass</h2>
-              <p style={{ fontSize: 15, color: '#64748B', maxWidth: 480, margin: '0 auto' }}>A passionate team making GDPR compliance accessible for every UK and EU small business.</p>
+              <p style={{ fontSize: 15, color: '#64748B', maxWidth: 480, margin: '0 auto' }}>Making GDPR compliance accessible for every UK small business.</p>
             </div>
           </AnimateOnScroll>
 
@@ -109,9 +109,9 @@ export default function AboutPage() {
                   <div style={{ width: 110, height: 140, borderRadius: 12, overflow: 'hidden', margin: '0 auto 22px', border: '2px solid rgba(139,92,246,0.4)', boxShadow: '0 0 24px rgba(139,92,246,0.2)', background: 'linear-gradient(135deg,rgba(139,92,246,0.3),rgba(0,168,130,0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center' }} className="animate-pulse-glow">
                     <img src="/team/pinki.jpg" alt="Pinki Gaud" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }} onError={e => { e.currentTarget.style.display='none'; e.currentTarget.parentElement.innerHTML='<span style="font-size:36px;font-weight:800;color:#9B7BFA;font-family:Syne,sans-serif">PG</span>' }} />
                   </div>
-                  <div style={{ display: 'inline-block', padding: '4px 14px', borderRadius: 100, background: 'linear-gradient(135deg,#9B7BFA,#7C3AED)', color: '#06060F', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 14 }}>Founder</div>
+                  <div style={{ display: 'inline-block', padding: '4px 14px', borderRadius: 100, background: 'linear-gradient(135deg,#9B7BFA,#7C3AED)', color: '#06060F', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 14 }}>Founder &amp; Director</div>
                   <h3 style={{ fontFamily: 'Syne,sans-serif', fontSize: 20, fontWeight: 700, color: 'var(--ink)', marginBottom: 8 }}>Pinki Gaud</h3>
-                  <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.7, marginBottom: 22, maxWidth: 300, margin: '0 auto 22px' }}>MSc Business Analytics, Queen Mary University London · AI Researcher recognised at a Top-3 university in China · Built AlgoGrass solo — 14 GDPR compliance tools from website scanner to AI document generator, serving UK and EU SMEs.</p>
+                  <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.7, marginBottom: 22, maxWidth: 300, margin: '0 auto 22px' }}>MSc Business Analytics, Queen Mary University of London · One of three international students selected for the AI &amp; Robotics Research Programme at Huazhong University of Science and Technology, China (2024) · Founded AlgoGrass in 2025 and built its 14 GDPR compliance tools, from the website scanner to the AI document generator, for UK small businesses.</p>
                   <a href="https://www.linkedin.com/in/pinkigaud/" target="_blank" rel="noopener noreferrer"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: '#fff', textDecoration: 'none', padding: '9px 20px', borderRadius: 9, background: '#0A66C2', boxShadow: '0 4px 16px rgba(10,102,194,0.3)', transition: 'all .2s' }}
                     onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(10,102,194,0.5)' }}
@@ -132,7 +132,7 @@ export default function AboutPage() {
                   </div>
                   <div style={{ display: 'inline-block', padding: '4px 14px', borderRadius: 100, background: 'linear-gradient(135deg,#7C3AED,#9B5EFF)', color: '#fff', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 14 }}>Co-Founder</div>
                   <h3 style={{ fontFamily: 'Syne,sans-serif', fontSize: 20, fontWeight: 700, color: 'var(--ink)', marginBottom: 8 }}>Kumar Kuppusamy</h3>
-                  <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.7, marginBottom: 22, maxWidth: 300, margin: '0 auto 22px' }}>Co-founding AlgoGrass with deep expertise in technology and business strategy. Focused on scaling compliant, AI-driven tools for businesses of all sizes.</p>
+                  <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.7, marginBottom: 22, maxWidth: 300, margin: '0 auto 22px' }}>Joined AlgoGrass as co-founder in December 2026, bringing expertise in technology and business strategy to help scale it across the UK.</p>
                   <a href="https://www.linkedin.com/in/kumar-kuppusamy/" target="_blank" rel="noopener noreferrer"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: '#fff', textDecoration: 'none', padding: '9px 20px', borderRadius: 9, background: '#0A66C2', boxShadow: '0 4px 16px rgba(10,102,194,0.3)', transition: 'all .2s' }}
                     onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(10,102,194,0.5)' }}
